@@ -1,0 +1,11 @@
+name: first workflow
+
+on: push
+
+jobs:
+  Hello:
+    runs-on: ubuntu-latest
+
+    steps:
+        - name: "Welcome"
+          run:  echo "Welcom to the first code= JSR"

@@ -1,11 +1,63 @@
-name: first workflow
 
-on: push
+name: Cucumber BDD Selenium Automation
+
+# Trigger workflow
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  # Allow manual execution
+  workflow_dispatch:
 
 jobs:
-  Hello:
+  selenium-cucumber-tests:
+
+    # GitHub-hosted runner
     runs-on: ubuntu-latest
 
     steps:
-        - name: "Welcome"
-          run:  echo "Welcom to the first code= JSR"
+
+      # Step 1: Checkout source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Step 3: Verify Java and Maven
+      - name: Verify Java and Maven
+        run: |
+          java -version
+          mvn -version
+
+      # Step 4: Install Chrome
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      # Step 5: Execute Cucumber BDD tests
+      - name: Run Cucumber Tests
+        run: mvn clean test
+
+      # Step 6: Upload test reports
+      - name: Upload Cucumber Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-test-reports
+          path: |
+            target/cucumber-reports/
+            test-output/SparkReport
+          if-no-files-found: warn
+          retention-days: 7
